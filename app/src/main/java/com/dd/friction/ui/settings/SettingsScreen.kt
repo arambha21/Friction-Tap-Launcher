@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +42,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dd.friction.R
 import com.dd.friction.domain.model.FrictionSettings
+import com.dd.friction.domain.model.HomeText
 import com.dd.friction.domain.model.InstalledApp
 import com.dd.friction.domain.model.SearchMode
 import com.dd.friction.domain.model.SettingChange
@@ -55,13 +58,24 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // The built-in words stay in resources so they can be translated; nothing is stored until an edit.
+    val homeText = HomeTextUi(
+        reminders = state.settings.homeReminders ?: stringArrayResource(R.array.home_reminders).toList(),
+        menuHint = state.settings.menuHint ?: stringResource(R.string.home_menu),
+        isCustom = state.settings.homeReminders != null || state.settings.menuHint != null,
+    )
 
     SettingsContent(
         state = state,
+        homeText = homeText,
         onBack = onBack,
         onRequest = viewModel::request,
         onAddHomeApp = viewModel::openHomeAppPicker,
         onRemoveHomeApp = viewModel::removeHomeApp,
+        onEditReminder = { index -> viewModel.editReminder(index, homeText.reminders) },
+        onRemoveReminder = { index -> viewModel.removeReminder(index, homeText.reminders) },
+        onEditMenuHint = { viewModel.editMenuHint(homeText.menuHint) },
+        onResetHomeText = viewModel::resetHomeText,
         onOpenHomeSettings = {
             runCatching {
                 context.startActivity(
@@ -79,6 +93,25 @@ fun SettingsScreen(
         )
     }
 
+    viewModel.editingText?.let { target ->
+        HomeTextEditor(
+            title = stringResource(
+                when {
+                    target is HomeTextTarget.MenuHint -> R.string.settings_home_text_edit_hint
+                    target is HomeTextTarget.Reminder && target.index in homeText.reminders.indices ->
+                        R.string.settings_home_text_edit_reminder
+                    else -> R.string.settings_home_text_new_reminder
+                },
+            ),
+            text = viewModel.draftText,
+            maxLength = viewModel.draftMaxLength,
+            isValid = viewModel.isDraftValid,
+            onTextChange = viewModel::onDraftChange,
+            onSave = { viewModel.saveDraft(homeText.reminders) },
+            onDismiss = viewModel::closeEditor,
+        )
+    }
+
     viewModel.pendingChange?.let { change ->
         ConfirmDialog(
             change = change,
@@ -91,13 +124,25 @@ fun SettingsScreen(
     }
 }
 
+/** The home screen words as the screen shows them, with the built-in ones filled in. */
+private data class HomeTextUi(
+    val reminders: List<String>,
+    val menuHint: String,
+    val isCustom: Boolean,
+)
+
 @Composable
 private fun SettingsContent(
     state: SettingsUiState,
+    homeText: HomeTextUi,
     onBack: () -> Unit,
     onRequest: (SettingChange) -> Unit,
     onAddHomeApp: () -> Unit,
     onRemoveHomeApp: (InstalledApp) -> Unit,
+    onEditReminder: (Int) -> Unit,
+    onRemoveReminder: (Int) -> Unit,
+    onEditMenuHint: () -> Unit,
+    onResetHomeText: () -> Unit,
     onOpenHomeSettings: () -> Unit,
 ) {
     val settings = state.settings
@@ -169,6 +214,85 @@ private fun SettingsContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 12.dp),
+                )
+            }
+        }
+
+        item {
+            SectionTitle(stringResource(R.string.settings_home_text_title))
+            Text(
+                text = stringResource(
+                    R.string.settings_home_text_hint,
+                    homeText.reminders.size,
+                    HomeText.MAX_REMINDERS,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            if (homeText.reminders.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_home_text_empty),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
+            }
+        }
+
+        // Keyed by position: two reminders can share the same words.
+        itemsIndexed(items = homeText.reminders, key = { index, _ -> "reminder:$index" }) { index, reminder ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = reminder,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(role = Role.Button) { onEditReminder(index) }
+                        .padding(vertical = 12.dp),
+                )
+                PlainTextButton(
+                    text = stringResource(R.string.settings_remove),
+                    onClick = { onRemoveReminder(index) },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp),
+                )
+            }
+        }
+
+        item {
+            if (homeText.reminders.size < HomeText.MAX_REMINDERS) {
+                PlainTextButton(
+                    text = stringResource(R.string.settings_home_text_add),
+                    onClick = { onEditReminder(homeText.reminders.size) },
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClick = onEditMenuHint)
+                    .padding(vertical = 12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_home_text_hint_label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = homeText.menuHint,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (homeText.isCustom) {
+                PlainTextButton(
+                    text = stringResource(R.string.settings_home_text_reset),
+                    onClick = onResetHomeText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -385,6 +509,45 @@ private fun ToggleRow(
     }
 }
 
+/** A one-line editor for a home screen text, with a running character count. */
+@Composable
+private fun HomeTextEditor(
+    title: String,
+    text: String,
+    maxLength: Int,
+    isValid: Boolean,
+    onTextChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = onTextChange,
+                singleLine = true,
+                supportingText = {
+                    Text(stringResource(R.string.settings_home_text_length, text.length, maxLength))
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onSave, enabled = isValid) {
+                Text(stringResource(R.string.settings_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_cancel))
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    )
+}
+
 @Composable
 private fun ConfirmDialog(
     change: SettingChange,
@@ -467,5 +630,10 @@ private fun SettingChange.description(): String = when (this) {
         stringResource(mode.labelRes()),
         stringResource(mode.descriptionRes()),
     )
-    is SettingChange.AddDistraction, is SettingChange.RemoveHomeApp, is SettingChange.Theme -> ""
+    is SettingChange.AddDistraction,
+    is SettingChange.RemoveHomeApp,
+    is SettingChange.Theme,
+    is SettingChange.HomeReminders,
+    is SettingChange.MenuHint,
+    -> ""
 }

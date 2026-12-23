@@ -64,6 +64,17 @@
     <string name="settings_home_apps_full">Home screen is full. Remove one to add another.</string>
     <string name="settings_home_apps_pick">Add to home screen</string>
     <string name="settings_distraction_tag">distraction</string>
+    <string name="settings_home_text_title">Home screen text</string>
+    <string name="settings_home_text_hint">Reminders on your home screen (%1$d/%2$d). Tap one to change it.</string>
+    <string name="settings_home_text_empty">No reminders on your home screen.</string>
+    <string name="settings_home_text_add">+ add reminder</string>
+    <string name="settings_home_text_hint_label">Bottom line</string>
+    <string name="settings_home_text_reset">reset to default text</string>
+    <string name="settings_home_text_edit_reminder">Edit reminder</string>
+    <string name="settings_home_text_new_reminder">New reminder</string>
+    <string name="settings_home_text_edit_hint">Edit bottom line</string>
+    <string name="settings_home_text_length">%1$d/%2$d</string>
+    <string name="settings_save">Save</string>
     <string name="settings_cancel">Cancel</string>
 
     <!-- Confirmation -->

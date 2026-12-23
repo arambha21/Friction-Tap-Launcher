@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.dd.friction.data.apps.LaunchablePackages
 import com.dd.friction.di.IoDispatcher
 import com.dd.friction.domain.model.FrictionSettings
+import com.dd.friction.domain.model.HomeText
 import com.dd.friction.domain.model.SearchMode
 import com.dd.friction.domain.model.SettingChange
 import com.dd.friction.domain.model.ThemeMode
@@ -50,7 +51,7 @@ class DataStoreSettingsRepository @Inject constructor(
 
     private fun Preferences.toSettings(): FrictionSettings {
         val defaults = FrictionSettings()
-        val storedHome = this[Keys.HOME_PACKAGES]?.let(::decodeList)
+        val storedHome = this[Keys.HOME_PACKAGES]?.let { decodeList(it, LIST_SEPARATOR) }
         return FrictionSettings(
             distractionPackages = this[Keys.DISTRACTIONS] ?: defaults.distractionPackages,
             delaySeconds = this[Keys.DELAY_SECONDS] ?: defaults.delaySeconds,
@@ -67,6 +68,10 @@ class DataStoreSettingsRepository @Inject constructor(
             themeMode = this[Keys.THEME_MODE]
                 ?.let { stored -> ThemeMode.entries.firstOrNull { it.name == stored } }
                 ?: defaults.themeMode,
+            // No stored value means the user never edited the text, so the built-in words show.
+            homeReminders = this[Keys.HOME_REMINDERS]
+                ?.let { HomeText.cleanReminders(decodeList(it, REMINDER_SEPARATOR)) },
+            menuHint = HomeText.cleanMenuHint(this[Keys.MENU_HINT]),
         )
     }
 
@@ -78,11 +83,24 @@ class DataStoreSettingsRepository @Inject constructor(
         this[Keys.HOME_PACKAGES] = settings.homePackages.joinToString(LIST_SEPARATOR)
         this[Keys.SEARCH_MODE] = settings.searchMode.name
         this[Keys.THEME_MODE] = settings.themeMode.name
+        val reminders = settings.homeReminders
+        if (reminders == null) {
+            remove(Keys.HOME_REMINDERS)
+        } else {
+            this[Keys.HOME_REMINDERS] = reminders.joinToString(REMINDER_SEPARATOR)
+        }
+        val menuHint = settings.menuHint
+        if (menuHint == null) {
+            remove(Keys.MENU_HINT)
+        } else {
+            this[Keys.MENU_HINT] = menuHint
+        }
     }
 
     // Package names never contain commas, so a joined string keeps the order a Set would lose.
-    private fun decodeList(value: String): List<String> =
-        value.split(LIST_SEPARATOR).filter { it.isNotBlank() }
+    // Reminders are cleaned to a single line first, so a line break can separate them.
+    private fun decodeList(value: String, separator: String): List<String> =
+        value.split(separator).filter { it.isNotBlank() }
 
     private object Keys {
         val DISTRACTIONS = stringSetPreferencesKey("distraction_packages")
@@ -92,9 +110,12 @@ class DataStoreSettingsRepository @Inject constructor(
         val HOME_PACKAGES = stringPreferencesKey("home_packages")
         val SEARCH_MODE = stringPreferencesKey("search_mode")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val HOME_REMINDERS = stringPreferencesKey("home_reminders")
+        val MENU_HINT = stringPreferencesKey("menu_hint")
     }
 
     private companion object {
         const val LIST_SEPARATOR = ","
+        const val REMINDER_SEPARATOR = "\n"
     }
 }

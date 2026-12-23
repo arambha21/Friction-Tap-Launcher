@@ -12,6 +12,10 @@ data class FrictionSettings(
     val homePackages: List<String> = emptyList(),
     val searchMode: SearchMode = SearchMode.DEFAULT,
     val themeMode: ThemeMode = ThemeMode.DEFAULT,
+    /** Home screen reminders as the user wrote them, or null for the built-in set. Empty hides them. */
+    val homeReminders: List<String>? = null,
+    /** The line at the bottom of the home screen, or null for the built-in "swipe up for menu". */
+    val menuHint: String? = null,
 ) {
     companion object {
         const val DEFAULT_DELAY_SECONDS = 15
