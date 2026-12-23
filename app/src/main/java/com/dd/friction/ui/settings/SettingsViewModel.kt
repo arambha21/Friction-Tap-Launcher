@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dd.friction.domain.model.FrictionSettings
+import com.dd.friction.domain.model.HomeText
 import com.dd.friction.domain.model.InstalledApp
 import com.dd.friction.domain.model.SettingChange
 import com.dd.friction.domain.model.UnlockPhrase
@@ -32,6 +33,14 @@ data class SettingsUiState(
     val homeCandidates: List<AppItem> = emptyList(),
 ) {
     val canAddHomeApp: Boolean get() = homeApps.size < FrictionSettings.MAX_HOME_APPS
+}
+
+/** A home screen text open for editing. */
+sealed interface HomeTextTarget {
+    /** An [index] past the end of the list adds a new reminder. */
+    data class Reminder(val index: Int) : HomeTextTarget
+
+    data object MenuHint : HomeTextTarget
 }
 
 @HiltViewModel
@@ -76,6 +85,22 @@ class SettingsViewModel @Inject constructor(
     val isConfirmationValid: Boolean
         get() = UnlockPhrase.matches(confirmationText)
 
+    /** The home screen text being edited, or null. */
+    var editingText by mutableStateOf<HomeTextTarget?>(null)
+        private set
+
+    var draftText by mutableStateOf("")
+        private set
+
+    val draftMaxLength: Int
+        get() = when (editingText) {
+            HomeTextTarget.MenuHint -> HomeText.MAX_MENU_HINT_LENGTH
+            else -> HomeText.MAX_REMINDER_LENGTH
+        }
+
+    val isDraftValid: Boolean
+        get() = draftText.isNotBlank()
+
     fun request(change: SettingChange) {
         viewModelScope.launch {
             val current = settingsRepository.settings.first()
@@ -103,6 +128,58 @@ class SettingsViewModel @Inject constructor(
 
     fun removeHomeApp(app: InstalledApp) {
         request(SettingChange.RemoveHomeApp(app.packageName))
+    }
+
+    /**
+     * The home screen text functions take the list the screen shows, since the built-in
+     * reminders live in resources and the stored value is null until the first edit.
+     */
+    fun editReminder(index: Int, reminders: List<String>) {
+        if (index !in reminders.indices && reminders.size >= HomeText.MAX_REMINDERS) return
+        draftText = reminders.getOrElse(index) { "" }
+        editingText = HomeTextTarget.Reminder(index)
+    }
+
+    fun editMenuHint(current: String) {
+        draftText = current
+        editingText = HomeTextTarget.MenuHint
+    }
+
+    fun onDraftChange(value: String) {
+        draftText = value.take(draftMaxLength)
+    }
+
+    fun saveDraft(reminders: List<String>) {
+        val target = editingText ?: return
+        if (!isDraftValid) return
+        val text = draftText
+        closeEditor()
+        when (target) {
+            is HomeTextTarget.Reminder -> {
+                val updated = reminders.toMutableList()
+                if (target.index in updated.indices) {
+                    updated[target.index] = text
+                } else {
+                    updated.add(text)
+                }
+                request(SettingChange.HomeReminders(updated))
+            }
+            HomeTextTarget.MenuHint -> request(SettingChange.MenuHint(text))
+        }
+    }
+
+    fun closeEditor() {
+        editingText = null
+        draftText = ""
+    }
+
+    fun removeReminder(index: Int, reminders: List<String>) {
+        request(SettingChange.HomeReminders(reminders.filterIndexed { i, _ -> i != index }))
+    }
+
+    fun resetHomeText() {
+        request(SettingChange.HomeReminders(null))
+        request(SettingChange.MenuHint(null))
     }
 
     fun onConfirmationChange(value: String) {

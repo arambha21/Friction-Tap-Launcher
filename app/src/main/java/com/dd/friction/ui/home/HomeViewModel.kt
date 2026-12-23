@@ -26,6 +26,12 @@ data class HomeUiState(
     val now: ZonedDateTime,
     val opensToday: Int = 0,
     val apps: List<AppItem> = emptyList(),
+    /** False until settings load, so the user's own words do not flash in after the built-in ones. */
+    val isLoaded: Boolean = false,
+    /** The user's reminders, or null for the built-in set. */
+    val reminders: List<String>? = null,
+    /** The user's bottom line, or null for the built-in hint. */
+    val menuHint: String? = null,
 )
 
 @HiltViewModel
@@ -61,6 +67,9 @@ class HomeViewModel @Inject constructor(
             apps = resolveHomeApps(apps, settings.homePackages).map { app ->
                 AppItem(app, isDistraction = app.packageName in settings.distractionPackages)
             },
+            isLoaded = true,
+            reminders = settings.homeReminders,
+            menuHint = settings.menuHint,
         )
     }.stateIn(
         scope = viewModelScope,

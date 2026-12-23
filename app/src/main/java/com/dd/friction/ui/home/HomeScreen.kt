@@ -116,7 +116,9 @@ private fun HomeContent(
         )
 
         Spacer(Modifier.weight(1f))
-        Reminders()
+        if (state.isLoaded) {
+            Reminders(state.reminders ?: stringArrayResource(R.array.home_reminders).toList())
+        }
         Spacer(Modifier.weight(1f))
 
         state.apps.forEach { item ->
@@ -134,23 +136,26 @@ private fun HomeContent(
 
         Spacer(Modifier.height(24.dp))
 
-        PlainTextButton(
-            text = stringResource(R.string.home_menu),
-            onClick = onOpenMenu,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (state.isLoaded) {
+            PlainTextButton(
+                text = state.menuHint ?: stringResource(R.string.home_menu),
+                onClick = onOpenMenu,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
 /**
  * Hard reminders in a scratched, distressed face, each line knocked slightly off angle
  * so they read like something carved into the screen, not a polite to-do list.
+ * The words can be changed in Settings.
  */
 @Composable
-private fun Reminders() {
+private fun Reminders(reminders: List<String>) {
     Column {
-        stringArrayResource(R.array.home_reminders).forEachIndexed { index, reminder ->
+        reminders.forEachIndexed { index, reminder ->
             Text(
                 text = reminder,
                 style = ReminderStyle,

@@ -12,6 +12,12 @@ sealed interface SettingChange {
     data class Search(val mode: SearchMode) : SettingChange
     data class Theme(val mode: ThemeMode) : SettingChange
 
+    /** Replaces the home screen reminders. Null goes back to the built-in set. */
+    data class HomeReminders(val lines: List<String>?) : SettingChange
+
+    /** Replaces the line at the bottom of the home screen. Null or blank goes back to the built-in text. */
+    data class MenuHint(val text: String?) : SettingChange
+
     /**
      * Adding friction is free; removing it requires typing [UnlockPhrase]. This keeps a weak
      * moment from quietly undoing the setup.
@@ -28,6 +34,8 @@ sealed interface SettingChange {
         is Search -> mode.frictionLevel < current.searchMode.frictionLevel
         // Light and dark are both plain black and white, so neither is easier on the habit.
         is Theme -> false
+        // The words on the home screen are the user's own. They change no wait, gate or search rule.
+        is HomeReminders, is MenuHint -> false
     }
 }
 
@@ -45,4 +53,6 @@ fun FrictionSettings.withChange(change: SettingChange): FrictionSettings = when 
     is SettingChange.RemoveHomeApp -> copy(homePackages = homePackages - change.packageName)
     is SettingChange.Search -> copy(searchMode = change.mode)
     is SettingChange.Theme -> copy(themeMode = change.mode)
+    is SettingChange.HomeReminders -> copy(homeReminders = change.lines?.let(HomeText::cleanReminders))
+    is SettingChange.MenuHint -> copy(menuHint = HomeText.cleanMenuHint(change.text))
 }
