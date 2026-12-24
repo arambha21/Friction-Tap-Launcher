@@ -16,8 +16,8 @@ Most digital wellbeing tools block apps and get switched off. Friction Tap Launc
 
 | Home | Menu | Gate | Settings |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/1-home.png" width="200" alt="Home screen with clock, hard reminders and three quick-access apps"> | <img src="docs/screenshots/2-menu.png" width="200" alt="Shuffled text-only app menu with exact-name search"> | <img src="docs/screenshots/3-gate.png" width="200" alt="Gate asking why you are opening Chrome, with a countdown"> | <img src="docs/screenshots/4-settings.png" width="200" alt="Settings for home apps, wait time and the distraction list"> |
-| Clock, reminders and only the apps you need | Shuffled, text only, full-name search | Countdown and a reason before any distraction | Every change that lowers friction needs confirmation |
+| <img src="docs/screenshots/1-home.png" width="200" alt="Home screen with clock, hard reminders and three quick-access apps"> | <img src="docs/screenshots/2-menu.png" width="200" alt="Shuffled text-only app menu with exact-name search"> | <img src="docs/screenshots/3-gate.png" width="200" alt="Gate asking why you are opening a distraction app before unlocking"> | <img src="docs/screenshots/4-settings.png" width="200" alt="Settings for home apps, tap-to-unlock, auto-freeze sliders and the distraction list"> |
+| Clock, reminders and only the apps you need | Shuffled, text only, full-name search | Tap-to-unlock, reason, and auto-freeze gate *(upstream preview)* | Sliders for taps, auto-freeze & repeat wait *(upstream preview)* |
 
 ## Features
 
@@ -54,7 +54,7 @@ Most digital wellbeing tools block apps and get switched off. Friction Tap Launc
 
 ## Install
 
-1. Download the latest `friction-*.apk` from [Releases](https://github.com/arambha21/Friction-Tap-Launcher/releases/latest) on your phone.
+1. Download the latest `friction-*.apk` from [Releases](https://github.com/arambha21/Friction-Tap-Launcher/releases/latest) on your phone *(signed releases publish automatically once signing secrets are configured; debug-signed CI APKs are also available under [Actions artifacts](https://github.com/arambha21/Friction-Tap-Launcher/actions/workflows/android.yml))*.
 2. Allow your browser to install unknown apps when prompted, then install.
 3. Press the home button and choose **Friction Tap Launcher** as the default home app, or go to *Settings > Apps > Default apps > Home app*.
 
@@ -111,7 +111,7 @@ A launcher cannot block apps opened from notifications, the recents screen or an
 
 ## Website
 
-The project page is plain HTML in [`docs/`](docs/) and is served by GitHub Pages from the `main` branch. It reuses the screenshots in `docs/screenshots/`; `docs/assets/` holds smaller WebP copies and the 1200x630 social preview image.
+The project page is live at [arambha21.github.io/Friction-Tap-Launcher](https://arambha21.github.io/Friction-Tap-Launcher/). It is plain HTML in [`docs/`](docs/) served by GitHub Pages from the `main` branch. It reuses the screenshots in `docs/screenshots/`; `docs/assets/` holds smaller WebP copies and the 1200x630 social preview image.
 
 ## Contributing
 
@@ -119,10 +119,10 @@ Ideas, bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](
 
 ## License
 
-Copyright 2026 Divyang Dodiya
+**Friction Tap Launcher** — Copyright 2026 [artistgeek21](https://github.com/arambha21)
 
-Forked and maintained as **Friction Tap Launcher** by [artistgeek21](https://github.com/arambha21), based on [divyangdodiya/friction-launcher](https://github.com/divyangdodiya/friction-launcher).
+Original work (*Friction*, [divyangdodiya/friction-launcher](https://github.com/divyangdodiya/friction-launcher)) — Copyright 2026 Divyang Dodiya.
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution details.
 
 The reminder font, [Rubik Distressed](https://fonts.google.com/specimen/Rubik+Distressed), is licensed under the SIL Open Font License 1.1; see [licenses/](licenses/).
