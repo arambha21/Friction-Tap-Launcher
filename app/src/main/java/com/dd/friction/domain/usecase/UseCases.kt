@@ -3,8 +3,10 @@ package com.dd.friction.domain.usecase
 import com.dd.friction.domain.model.InstalledApp
 import com.dd.friction.domain.model.SearchMode
 import com.dd.friction.domain.model.normalizeForMatch
+import com.dd.friction.domain.repository.SettingsRepository
 import com.dd.friction.domain.repository.UsageRepository
 import com.dd.friction.domain.time.TimeSource
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import kotlin.random.Random
 
@@ -71,9 +73,18 @@ class ResolveHomeAppsUseCase @Inject constructor() {
 
 class RecordDistractionOpenUseCase @Inject constructor(
     private val usageRepository: UsageRepository,
+    private val settingsRepository: SettingsRepository,
     private val timeSource: TimeSource,
 ) {
-    suspend operator fun invoke() {
-        usageRepository.recordOpen(timeSource.now().toLocalDate())
+    suspend operator fun invoke(packageName: String, isEmergency: Boolean = false) {
+        val now = timeSource.now()
+        val settings = settingsRepository.settings.first()
+        usageRepository.recordOpen(
+            day = now.toLocalDate(),
+            packageName = packageName,
+            nowEpochMillis = now.toInstant().toEpochMilli(),
+            freezeDurationMinutesForCount = settings::freezeDurationMinutes,
+            isEmergency = isEmergency,
+        )
     }
 }

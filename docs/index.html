@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Friction Tap Launcher: a minimal Android launcher that slows down distracting apps</title>
-  <meta name="description" content="Friction Tap Launcher is a free, open-source minimalist Android launcher for digital wellbeing. Distracting apps sit behind a countdown and a typed reason, while the apps you need stay one tap away. No internet permission, no tracking.">
+  <meta name="description" content="Friction Tap Launcher is a free, open-source minimalist Android launcher for digital wellbeing. Distracting apps sit behind a 0–500 tap unlock challenge, a typed reason, auto-freeze cooldowns, and escalating repeat-open waits. No internet permission, no tracking.">
   <link rel="canonical" href="https://arambha21.github.io/Friction-Tap-Launcher/">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Friction Tap Launcher">
   <meta property="og:title" content="Friction Tap Launcher: a minimal Android launcher that slows down distracting apps">
-  <meta property="og:description" content="Free and open source. Distracting apps sit behind a countdown and a typed reason, while the apps you need stay one tap away.">
+  <meta property="og:description" content="Free and open source. Distracting apps sit behind a tap-to-unlock challenge, a typed reason, and escalating auto-freeze waits.">
   <meta property="og:url" content="https://arambha21.github.io/Friction-Tap-Launcher/">
   <meta property="og:image" content="https://arambha21.github.io/Friction-Tap-Launcher/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Friction Tap Launcher home screen and the gate that asks why you are opening an app">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Friction Tap Launcher: a minimal Android launcher that slows down distracting apps">
-  <meta name="twitter:description" content="Free and open source. A countdown and a typed reason before any distraction, with your essential apps one tap away.">
+  <meta name="twitter:description" content="Free and open source. Tap-to-unlock (0–500), typed reason, 3 daily emergency opens, and escalating auto-freeze waits.">
   <meta name="twitter:image" content="https://arambha21.github.io/Friction-Tap-Launcher/assets/og-image.png">
 
   <script type="application/ld+json">
@@ -301,11 +301,11 @@
         <div class="step">
           <div class="copy">
             <span class="num">03 · GATE</span>
-            <h3>A pause and a reason before every distraction</h3>
-            <p>Opening a distraction starts a 5 to 60 second countdown that restarts if you leave, and asks you to write why in at least three words.</p>
+            <h3>Tap to unlock, then auto-freeze</h3>
+            <p>Opening a distraction requires 0 to 500 taps (default 100) and a short reason — no countdown on first open. Afterward the app auto-freezes, and repeat opens escalate the wait.</p>
             <ul>
-              <li>The big button is Never mind</li>
-              <li>Open anyway stays small</li>
+              <li>3 instant emergency opens per day when it truly matters</li>
+              <li>Sliders for taps (0–500), auto-freeze (0–60 min), and extra repeat wait (0–30 min)</li>
             </ul>
           </div>
           <div class="shot"><div class="phone"><img src="assets/3-gate.webp" width="720" height="1601" alt="Gate asking why you are opening Chrome, with a countdown" loading="lazy"></div></div>
@@ -331,8 +331,8 @@
         <div class="cards">
           <div class="card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-            <h3>Countdown gate</h3>
-            <p>A 5 to 60 second wait before any app you mark as a distraction, restarting if you leave.</p>
+            <h3>Tap to unlock</h3>
+            <p>Configure 0 to 500 taps (default 100) with a smooth slider. Leaving the gate resets progress, with 3 daily emergency opens.</p>
           </div>
           <div class="card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13 7 4 4"/></svg></div>
@@ -341,13 +341,13 @@
           </div>
           <div class="card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></div>
-            <h3>Shuffled menu</h3>
-            <p>A text-only app grid that changes order every visit, with full-name search for distractions.</p>
+            <h3>Auto-freeze &amp; escalation</h3>
+            <p>Each opened distraction freezes automatically (0–60 min), and every repeat open today adds extra wait time (0–30 min).</p>
           </div>
           <div class="card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
             <h3>Friction against yourself</h3>
-            <p>Shortening the wait or removing a distraction means typing "I choose distraction over focus".</p>
+            <p>Lowering taps, shortening auto-freeze or repeat wait, or removing a distraction means typing "I choose distraction over focus".</p>
           </div>
           <div class="card">
             <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></div>
@@ -386,7 +386,7 @@
           <h2 id="faq-title">Questions</h2>
         </div>
         <div class="faq">
-          <details><summary>Does Friction Tap Launcher block apps?</summary><p>No. Every app still opens. Friction Tap Launcher adds a wait, a reason and a plainer path, which is often enough to break a habit without the urge to uninstall a blocker.</p></details>
+          <details><summary>Does Friction Tap Launcher block apps?</summary><p>No. Every app still opens. Friction Tap Launcher adds a tap challenge, a typed reason, auto-freeze cooldowns, and escalating waits on repeat opens — with 3 emergency opens per day when you really need instant access.</p></details>
           <details><summary>Is it free?</summary><p>Yes. Friction Tap Launcher is free and open source under the Apache 2.0 license, with no ads or in-app purchases.</p></details>
           <details><summary>Does it collect my data?</summary><p>No. The app has no internet permission at all. Its only permission is expanding the status bar for the swipe-down gesture.</p></details>
           <details><summary>Can I get around it?</summary><p>Yes. A launcher cannot block apps opened from notifications, recents or another launcher. Friction Tap Launcher raises the cost of the habitual path; it does not lock the phone.</p></details>

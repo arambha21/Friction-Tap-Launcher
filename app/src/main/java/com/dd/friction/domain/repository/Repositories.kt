@@ -4,6 +4,7 @@ import com.dd.friction.domain.model.DailyCount
 import com.dd.friction.domain.model.FrictionSettings
 import com.dd.friction.domain.model.InstalledApp
 import com.dd.friction.domain.model.SettingChange
+import com.dd.friction.domain.model.UsageSnapshot
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -20,7 +21,14 @@ interface SettingsRepository {
 interface UsageRepository {
     /** The last recorded day and its count, or null if nothing was ever recorded. */
     val dailyOpens: Flow<DailyCount?>
-    suspend fun recordOpen(day: LocalDate)
+    val usage: Flow<UsageSnapshot>
+    suspend fun recordOpen(
+        day: LocalDate,
+        packageName: String,
+        nowEpochMillis: Long,
+        freezeDurationMinutesForCount: (Int) -> Int,
+        isEmergency: Boolean = false,
+    )
 }
 
 interface SystemUi {

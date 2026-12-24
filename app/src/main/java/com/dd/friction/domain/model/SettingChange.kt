@@ -2,7 +2,9 @@ package com.dd.friction.domain.model
 
 /** Every edit the user can make to [FrictionSettings]. */
 sealed interface SettingChange {
-    data class Delay(val seconds: Int) : SettingChange
+    data class RequiredTaps(val taps: Int) : SettingChange
+    data class FreezeWait(val minutes: Int) : SettingChange
+    data class EscalationWait(val minutes: Int) : SettingChange
     data class RequireIntention(val enabled: Boolean) : SettingChange
     data class ShowIcons(val enabled: Boolean) : SettingChange
     data class AddDistraction(val packageName: String) : SettingChange
@@ -23,7 +25,17 @@ sealed interface SettingChange {
      * moment from quietly undoing the setup.
      */
     fun reducesFriction(current: FrictionSettings): Boolean = when (this) {
-        is Delay -> seconds < current.delaySeconds
+        is RequiredTaps ->
+            taps.coerceIn(FrictionSettings.MIN_REQUIRED_TAPS, FrictionSettings.MAX_REQUIRED_TAPS) <
+                current.requiredTaps
+        is FreezeWait ->
+            minutes.coerceIn(FrictionSettings.MIN_FREEZE_WAIT_MINUTES, FrictionSettings.MAX_FREEZE_WAIT_MINUTES) <
+                current.freezeWaitMinutes
+        is EscalationWait ->
+            minutes.coerceIn(
+                FrictionSettings.MIN_ESCALATION_WAIT_MINUTES,
+                FrictionSettings.MAX_ESCALATION_WAIT_MINUTES,
+            ) < current.escalationWaitMinutes
         is RequireIntention -> !enabled && current.requireIntention
         is ShowIcons -> enabled && !current.showIcons
         is AddDistraction -> false
@@ -40,7 +52,21 @@ sealed interface SettingChange {
 }
 
 fun FrictionSettings.withChange(change: SettingChange): FrictionSettings = when (change) {
-    is SettingChange.Delay -> copy(delaySeconds = change.seconds)
+    is SettingChange.RequiredTaps -> copy(
+        requiredTaps = change.taps.coerceIn(FrictionSettings.MIN_REQUIRED_TAPS, FrictionSettings.MAX_REQUIRED_TAPS),
+    )
+    is SettingChange.FreezeWait -> copy(
+        freezeWaitMinutes = change.minutes.coerceIn(
+            FrictionSettings.MIN_FREEZE_WAIT_MINUTES,
+            FrictionSettings.MAX_FREEZE_WAIT_MINUTES,
+        ),
+    )
+    is SettingChange.EscalationWait -> copy(
+        escalationWaitMinutes = change.minutes.coerceIn(
+            FrictionSettings.MIN_ESCALATION_WAIT_MINUTES,
+            FrictionSettings.MAX_ESCALATION_WAIT_MINUTES,
+        ),
+    )
     is SettingChange.RequireIntention -> copy(requireIntention = change.enabled)
     is SettingChange.ShowIcons -> copy(showIcons = change.enabled)
     is SettingChange.AddDistraction -> copy(distractionPackages = distractionPackages + change.packageName)

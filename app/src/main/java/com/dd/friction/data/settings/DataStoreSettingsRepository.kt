@@ -54,7 +54,12 @@ class DataStoreSettingsRepository @Inject constructor(
         val storedHome = this[Keys.HOME_PACKAGES]?.let { decodeList(it, LIST_SEPARATOR) }
         return FrictionSettings(
             distractionPackages = this[Keys.DISTRACTIONS] ?: defaults.distractionPackages,
-            delaySeconds = this[Keys.DELAY_SECONDS] ?: defaults.delaySeconds,
+            requiredTaps = (this[Keys.REQUIRED_TAPS] ?: defaults.requiredTaps)
+                .coerceIn(FrictionSettings.MIN_REQUIRED_TAPS, FrictionSettings.MAX_REQUIRED_TAPS),
+            freezeWaitMinutes = (this[Keys.FREEZE_WAIT_MINUTES] ?: defaults.freezeWaitMinutes)
+                .coerceIn(FrictionSettings.MIN_FREEZE_WAIT_MINUTES, FrictionSettings.MAX_FREEZE_WAIT_MINUTES),
+            escalationWaitMinutes = (this[Keys.ESCALATION_WAIT_MINUTES] ?: defaults.escalationWaitMinutes)
+                .coerceIn(FrictionSettings.MIN_ESCALATION_WAIT_MINUTES, FrictionSettings.MAX_ESCALATION_WAIT_MINUTES),
             requireIntention = this[Keys.REQUIRE_INTENTION] ?: defaults.requireIntention,
             showIcons = this[Keys.SHOW_ICONS] ?: defaults.showIcons,
             // Uninstalled apps drop out so they never hold a slot the user cannot see.
@@ -77,7 +82,9 @@ class DataStoreSettingsRepository @Inject constructor(
 
     private fun MutablePreferences.write(settings: FrictionSettings) {
         this[Keys.DISTRACTIONS] = settings.distractionPackages
-        this[Keys.DELAY_SECONDS] = settings.delaySeconds
+        this[Keys.REQUIRED_TAPS] = settings.requiredTaps
+        this[Keys.FREEZE_WAIT_MINUTES] = settings.freezeWaitMinutes
+        this[Keys.ESCALATION_WAIT_MINUTES] = settings.escalationWaitMinutes
         this[Keys.REQUIRE_INTENTION] = settings.requireIntention
         this[Keys.SHOW_ICONS] = settings.showIcons
         this[Keys.HOME_PACKAGES] = settings.homePackages.joinToString(LIST_SEPARATOR)
@@ -104,7 +111,9 @@ class DataStoreSettingsRepository @Inject constructor(
 
     private object Keys {
         val DISTRACTIONS = stringSetPreferencesKey("distraction_packages")
-        val DELAY_SECONDS = intPreferencesKey("delay_seconds")
+        val REQUIRED_TAPS = intPreferencesKey("required_taps")
+        val FREEZE_WAIT_MINUTES = intPreferencesKey("freeze_wait_minutes")
+        val ESCALATION_WAIT_MINUTES = intPreferencesKey("escalation_wait_minutes")
         val REQUIRE_INTENTION = booleanPreferencesKey("require_intention")
         val SHOW_ICONS = booleanPreferencesKey("show_icons")
         val HOME_PACKAGES = stringPreferencesKey("home_packages")

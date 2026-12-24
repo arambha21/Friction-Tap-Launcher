@@ -8,7 +8,7 @@ A minimal Android launcher that makes distracting apps slow and awkward to reach
 
 **Website:** [arambha21.github.io/Friction-Tap-Launcher](https://arambha21.github.io/Friction-Tap-Launcher/) · **Download:** [latest APK](https://github.com/arambha21/Friction-Tap-Launcher/releases/latest)
 
-Friction Tap Launcher is a free, open-source minimalist launcher for digital wellbeing and reducing screen time. Instead of an app blocker, it puts a countdown and a typed reason in front of distracting apps.
+Friction Tap Launcher is a free, open-source minimalist launcher for digital wellbeing and reducing screen time. Instead of an app blocker, it puts a configurable tap-to-unlock challenge, a typed reason, automatic post-open app freezing, and an escalating repeat-open wait in front of distracting apps.
 
 Most digital wellbeing tools block apps and get switched off. Friction Tap Launcher takes a different approach: everything still works, but the habitual path to a time sink gets longer, plainer and more deliberate, while the apps you actually need stay one tap away.
 
@@ -33,15 +33,19 @@ Most digital wellbeing tools block apps and get switched off. Friction Tap Launc
 - Distraction apps carry a small dot; long press any app to mark it
 
 **The gate**
-- Opening a distraction starts a countdown (5 to 60 seconds) that restarts if you leave
+- Opening a distraction requires completing a configurable tap challenge (**0 to 500 taps**, default **100**) with no countdown on first open
+- Leaving the gate resets your tap progress
 - You must write why you are opening it, at least three words
+- **3 emergency opens per day** bypass taps, reason, and freeze when you truly need quick access
+- Opening a distraction **automatically freezes** that app afterwards (**0 to 60 min** slider, default **5 min**)
+- **Extended use wait**: each repeat open of the same app today adds extra freeze time (**0 to 30 min** per repeat, default **5 min**, capped at 4 hours)
 - The big button is *Never mind*; *Open anyway* stays small
 
 **Appearance**
 - Light, Dark or System theme (System follows your phone). Both stay black and white
 
 **Friction against yourself**
-- Shortening the wait, turning off the question, loosening search, showing icons, removing a distraction or pinning one to home all require typing *I choose distraction over focus*
+- Lowering required taps, shortening auto-freeze time, shortening the repeat-open extra wait, turning off the question, loosening search, showing icons, removing a distraction or pinning one to home all require typing *I choose distraction over focus*
 
 **Privacy**
 - No internet permission, no analytics, no accounts

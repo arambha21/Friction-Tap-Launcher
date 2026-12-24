@@ -23,21 +23,26 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dd.friction.R
@@ -68,6 +73,7 @@ fun SettingsScreen(
     SettingsContent(
         state = state,
         homeText = homeText,
+        hasPendingChange = viewModel.pendingChange != null,
         onBack = onBack,
         onRequest = viewModel::request,
         onAddHomeApp = viewModel::openHomeAppPicker,
@@ -135,6 +141,7 @@ private data class HomeTextUi(
 private fun SettingsContent(
     state: SettingsUiState,
     homeText: HomeTextUi,
+    hasPendingChange: Boolean,
     onBack: () -> Unit,
     onRequest: (SettingChange) -> Unit,
     onAddHomeApp: () -> Unit,
@@ -298,25 +305,75 @@ private fun SettingsContent(
         }
 
         item {
-            SectionTitle(stringResource(R.string.settings_delay_title))
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                FrictionSettings.DELAY_OPTIONS.forEach { seconds ->
-                    val selected = seconds == settings.delaySeconds
-                    Text(
-                        text = stringResource(R.string.settings_delay_option, seconds),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.onBackground
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier
-                            .clickable(role = Role.RadioButton) { onRequest(SettingChange.Delay(seconds)) }
-                            .padding(vertical = 8.dp),
-                    )
-                }
-            }
+            FrictionSliderSection(
+                title = stringResource(R.string.settings_taps_title),
+                description = stringResource(R.string.settings_taps_hint),
+                value = settings.requiredTaps,
+                minValue = FrictionSettings.MIN_REQUIRED_TAPS,
+                maxValue = FrictionSettings.MAX_REQUIRED_TAPS,
+                stepSize = FrictionSettings.TAP_STEP,
+                hasPendingChange = hasPendingChange,
+                minLabel = stringResource(R.string.settings_taps_min),
+                maxLabel = stringResource(R.string.settings_taps_max),
+                valueLabel = { taps ->
+                    if (taps == 0) {
+                        stringResource(R.string.settings_taps_off)
+                    } else {
+                        stringResource(R.string.settings_taps_value, taps)
+                    }
+                },
+                onValueCommit = { taps -> onRequest(SettingChange.RequiredTaps(taps)) },
+            )
+        }
+
+        item {
+            FrictionSliderSection(
+                title = stringResource(R.string.settings_freeze_title),
+                description = stringResource(R.string.settings_freeze_hint),
+                value = settings.freezeWaitMinutes,
+                minValue = FrictionSettings.MIN_FREEZE_WAIT_MINUTES,
+                maxValue = FrictionSettings.MAX_FREEZE_WAIT_MINUTES,
+                stepSize = 1,
+                hasPendingChange = hasPendingChange,
+                minLabel = stringResource(R.string.settings_minutes_min),
+                maxLabel = stringResource(R.string.settings_freeze_max),
+                valueLabel = { minutes ->
+                    if (minutes == 0) {
+                        stringResource(R.string.settings_freeze_off)
+                    } else {
+                        stringResource(R.string.settings_freeze_value, minutes)
+                    }
+                },
+                onValueCommit = { minutes -> onRequest(SettingChange.FreezeWait(minutes)) },
+            )
+        }
+
+        item {
+            FrictionSliderSection(
+                title = stringResource(R.string.settings_escalation_title),
+                description = stringResource(R.string.settings_escalation_hint),
+                value = settings.escalationWaitMinutes,
+                minValue = FrictionSettings.MIN_ESCALATION_WAIT_MINUTES,
+                maxValue = FrictionSettings.MAX_ESCALATION_WAIT_MINUTES,
+                stepSize = 1,
+                hasPendingChange = hasPendingChange,
+                minLabel = stringResource(R.string.settings_minutes_min),
+                maxLabel = stringResource(R.string.settings_escalation_max),
+                valueLabel = { minutes ->
+                    if (minutes == 0) {
+                        stringResource(R.string.settings_escalation_off)
+                    } else {
+                        stringResource(R.string.settings_escalation_value, minutes)
+                    }
+                },
+                onValueCommit = { minutes -> onRequest(SettingChange.EscalationWait(minutes)) },
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.settings_emergency_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         item {
@@ -482,6 +539,75 @@ private fun HomeAppPicker(
 private val PickerMaxHeight = 420.dp
 
 @Composable
+private fun FrictionSliderSection(
+    title: String,
+    description: String,
+    value: Int,
+    minValue: Int,
+    maxValue: Int,
+    stepSize: Int,
+    hasPendingChange: Boolean,
+    minLabel: String,
+    maxLabel: String,
+    valueLabel: @Composable (Int) -> String,
+    onValueCommit: (Int) -> Unit,
+) {
+    var draft by remember(value, hasPendingChange) { mutableFloatStateOf(value.toFloat()) }
+    val snapped = ((draft / stepSize).roundToInt() * stepSize).coerceIn(minValue, maxValue)
+    val steps = ((maxValue - minValue) / stepSize - 1).coerceAtLeast(0)
+
+    SectionTitle(title)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp),
+        )
+        Text(
+            text = valueLabel(snapped),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+    Spacer(Modifier.height(4.dp))
+    Slider(
+        value = draft,
+        onValueChange = { draft = it },
+        onValueChangeFinished = {
+            if (snapped != value) onValueCommit(snapped)
+        },
+        valueRange = minValue.toFloat()..maxValue.toFloat(),
+        steps = steps,
+        colors = SliderDefaults.colors(
+            thumbColor = MaterialTheme.colorScheme.onBackground,
+            activeTrackColor = MaterialTheme.colorScheme.onBackground,
+            inactiveTrackColor = MaterialTheme.colorScheme.outline,
+            activeTickColor = MaterialTheme.colorScheme.background,
+            inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = minLabel,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = maxLabel,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
 private fun SectionTitle(text: String) {
     Text(
         text = text.uppercase(),
@@ -620,7 +746,21 @@ private fun SearchMode.descriptionRes(): Int = when (this) {
 
 @Composable
 private fun SettingChange.description(): String = when (this) {
-    is SettingChange.Delay -> pluralStringResource(R.plurals.confirm_delay, seconds, seconds)
+    is SettingChange.RequiredTaps -> if (taps <= 0) {
+        stringResource(R.string.confirm_taps_off)
+    } else {
+        stringResource(R.string.confirm_taps, taps)
+    }
+    is SettingChange.FreezeWait -> if (minutes <= 0) {
+        stringResource(R.string.confirm_freeze_off)
+    } else {
+        stringResource(R.string.confirm_freeze, minutes)
+    }
+    is SettingChange.EscalationWait -> if (minutes <= 0) {
+        stringResource(R.string.confirm_escalation_off)
+    } else {
+        stringResource(R.string.confirm_escalation, minutes)
+    }
     is SettingChange.RequireIntention -> stringResource(R.string.confirm_intention_off)
     is SettingChange.ShowIcons -> stringResource(R.string.confirm_icons_on)
     is SettingChange.RemoveDistraction -> stringResource(R.string.confirm_remove, label)

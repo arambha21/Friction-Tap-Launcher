@@ -31,13 +31,42 @@
     <string name="gate_hint">At least three words</string>
     <string name="gate_cancel">Never mind</string>
     <string name="gate_open">Open anyway</string>
-    <string name="gate_open_in">Open in %1$ds</string>
+    <string name="gate_tap_progress">Tap to unlock · %1$d / %2$d</string>
+    <string name="gate_tap_unlocked">Unlocked · %1$d / %2$d</string>
+    <string name="gate_tap_button">Tap (%1$d left)</string>
+    <string name="gate_tap_done">Taps complete</string>
+    <string name="gate_next_freeze">After opening, this app freezes for %1$d min.</string>
+    <string name="gate_frozen_title">Frozen</string>
+    <string name="gate_frozen_body">Auto-frozen after previous use. Wait for the timer to end before unlocking.</string>
+    <plurals name="gate_frozen_repeats">
+        <item quantity="one">Opened %1$d time today — repeat opens add extra wait.</item>
+        <item quantity="other">Opened %1$d times today — repeat opens add extra wait.</item>
+    </plurals>
+    <string name="gate_emergency_open">Emergency open (%1$d left today)</string>
+    <string name="gate_emergency_none">No emergency opens left today</string>
+    <string name="app_frozen_tag">frozen</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_done">done</string>
-    <string name="settings_delay_title">Wait before opening a distraction</string>
-    <string name="settings_delay_option">%1$ds</string>
+    <string name="settings_taps_title">Taps to unlock</string>
+    <string name="settings_taps_hint">Taps required on the gate alongside your reason. No countdown on first open.</string>
+    <string name="settings_taps_value">%1$d taps</string>
+    <string name="settings_taps_off">Off (0 taps)</string>
+    <string name="settings_taps_min">0</string>
+    <string name="settings_taps_max">500</string>
+    <string name="settings_freeze_title">App auto-freeze</string>
+    <string name="settings_freeze_hint">Automatically freezes a distraction app right after you open it.</string>
+    <string name="settings_freeze_value">%1$d min</string>
+    <string name="settings_freeze_off">Off</string>
+    <string name="settings_escalation_title">Extended use extra wait</string>
+    <string name="settings_escalation_hint">Each repeat open of the same distraction today adds this wait to its freeze timer.</string>
+    <string name="settings_escalation_value">+%1$d min per repeat</string>
+    <string name="settings_escalation_off">Off</string>
+    <string name="settings_minutes_min">0 min</string>
+    <string name="settings_freeze_max">60 min</string>
+    <string name="settings_escalation_max">30 min</string>
+    <string name="settings_emergency_note">Emergency unlocks: 3 instant opens per day are always available on the gate.</string>
     <string name="settings_search_title">Search</string>
     <string name="search_mode_exact">Exact</string>
     <string name="search_mode_smart">Smart</string>
@@ -82,10 +111,12 @@
     <string name="confirm_instruction">Type the sentence below to continue.</string>
     <string name="confirm_button">Confirm</string>
     <string name="confirm_keep">Keep friction</string>
-    <plurals name="confirm_delay">
-        <item quantity="one">Shorten the wait to %1$d second.</item>
-        <item quantity="other">Shorten the wait to %1$d seconds.</item>
-    </plurals>
+    <string name="confirm_taps">Lower required taps to %1$d.</string>
+    <string name="confirm_taps_off">Turn off tap-to-unlock.</string>
+    <string name="confirm_freeze">Shorten auto-freeze wait to %1$d min.</string>
+    <string name="confirm_freeze_off">Turn off base auto-freeze wait.</string>
+    <string name="confirm_escalation">Shorten repeat-open extra wait to %1$d min.</string>
+    <string name="confirm_escalation_off">Turn off extra wait on repeat opens.</string>
     <string name="confirm_intention_off">Stop asking why you open distractions.</string>
     <string name="confirm_icons_on">Show app icons in the menu.</string>
     <string name="confirm_remove">Remove %1$s from distractions.</string>

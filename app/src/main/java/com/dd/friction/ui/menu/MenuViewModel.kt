@@ -14,6 +14,8 @@ import com.dd.friction.domain.model.SettingChange
 import com.dd.friction.domain.repository.AppLauncher
 import com.dd.friction.domain.repository.AppRepository
 import com.dd.friction.domain.repository.SettingsRepository
+import com.dd.friction.domain.repository.UsageRepository
+import com.dd.friction.domain.time.TimeSource
 import com.dd.friction.domain.usecase.SearchAppsUseCase
 import com.dd.friction.domain.usecase.ShuffleAppsUseCase
 import com.dd.friction.ui.model.AppItem
@@ -41,10 +43,12 @@ data class MenuUiState(
 class MenuViewModel @Inject constructor(
     appRepository: AppRepository,
     private val settingsRepository: SettingsRepository,
+    usageRepository: UsageRepository,
     private val shuffleApps: ShuffleAppsUseCase,
     private val searchApps: SearchAppsUseCase,
     private val appLauncher: AppLauncher,
     private val iconLoader: AppIconLoader,
+    private val timeSource: TimeSource,
 ) : ViewModel() {
 
     /** A new seed for every visit: the grid never settles into muscle memory. */
@@ -56,10 +60,16 @@ class MenuViewModel @Inject constructor(
     val uiState: StateFlow<MenuUiState> = combine(
         appRepository.installedApps,
         settingsRepository.settings,
+        usageRepository.usage,
         snapshotFlow { query },
-    ) { apps, settings, currentQuery ->
+    ) { apps, settings, usage, currentQuery ->
         val distractions = settings.distractionPackages
-        fun InstalledApp.toItem() = AppItem(this, packageName in distractions)
+        val nowMillis = timeSource.now().toInstant().toEpochMilli()
+        fun InstalledApp.toItem() = AppItem(
+            app = this,
+            isDistraction = packageName in distractions,
+            isFrozen = usage.freezeRemainingSeconds(packageName, nowMillis) > 0L,
+        )
 
         val hits = searchApps(apps, currentQuery, settings.searchMode, distractions)
         val labelCounts = hits.groupingBy { it.label.lowercase() }.eachCount()

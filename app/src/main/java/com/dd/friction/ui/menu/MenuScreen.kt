@@ -291,6 +291,14 @@ private fun SearchResultRow(
                 )
             }
         }
+        if (result.item.isFrozen) {
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = stringResource(R.string.app_frozen_tag),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (result.item.isDistraction) {
             Spacer(Modifier.width(12.dp))
             DistractionDot(visible = true)
@@ -350,7 +358,15 @@ private fun AppCell(
         )
         // Fixed-height slot so marked and unmarked cells line up in the grid.
         Spacer(Modifier.height(6.dp))
-        DistractionDot(visible = item.isDistraction)
+        if (item.isFrozen) {
+            Text(
+                text = stringResource(R.string.app_frozen_tag),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            DistractionDot(visible = item.isDistraction)
+        }
     }
 }
 

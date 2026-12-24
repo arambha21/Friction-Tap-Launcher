@@ -57,15 +57,20 @@ class HomeViewModel @Inject constructor(
 
     val uiState: StateFlow<HomeUiState> = combine(
         minuteTicker,
-        usageRepository.dailyOpens,
+        usageRepository.usage,
         appRepository.installedApps,
         settingsRepository.settings,
-    ) { now, dailyOpens, apps, settings ->
+    ) { now, usage, apps, settings ->
+        val nowMillis = now.toInstant().toEpochMilli()
         HomeUiState(
             now = now,
-            opensToday = dailyOpens?.countOn(now.toLocalDate()) ?: 0,
+            opensToday = usage.dailyOpens?.countOn(now.toLocalDate()) ?: 0,
             apps = resolveHomeApps(apps, settings.homePackages).map { app ->
-                AppItem(app, isDistraction = app.packageName in settings.distractionPackages)
+                AppItem(
+                    app = app,
+                    isDistraction = app.packageName in settings.distractionPackages,
+                    isFrozen = usage.freezeRemainingSeconds(app.packageName, nowMillis) > 0L,
+                )
             },
             isLoaded = true,
             reminders = settings.homeReminders,
