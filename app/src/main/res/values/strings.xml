@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Friction</string>
+    <string name="app_name">Friction Tap Launcher</string>
 
     <!-- Home -->
     <string name="home_menu">swipe up for menu</string>

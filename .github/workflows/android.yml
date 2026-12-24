@@ -87,7 +87,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.VERSION_NAME }}
-          name: Friction ${{ env.VERSION_NAME }}
+          name: Friction Tap Launcher ${{ env.VERSION_NAME }}
           files: friction-${{ env.VERSION_NAME }}.apk
           generate_release_notes: true
           make_latest: true

@@ -1,16 +1,16 @@
-# Friction
+# Friction Tap Launcher
 
-[![Build](https://github.com/divyangdodiya/friction-launcher/actions/workflows/android.yml/badge.svg)](https://github.com/divyangdodiya/friction-launcher/actions/workflows/android.yml)
+[![Build](https://github.com/arambha21/Friction-Tap-Launcher/actions/workflows/android.yml/badge.svg)](https://github.com/arambha21/Friction-Tap-Launcher/actions/workflows/android.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-black.svg)](LICENSE)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-black.svg)
 
 A minimal Android launcher that makes distracting apps slow and awkward to reach.
 
-**Website:** [divyangdodiya.github.io/friction-launcher](https://divyangdodiya.github.io/friction-launcher/) · **Download:** [latest APK](https://github.com/divyangdodiya/friction-launcher/releases/latest)
+**Website:** [arambha21.github.io/Friction-Tap-Launcher](https://arambha21.github.io/Friction-Tap-Launcher/) · **Download:** [latest APK](https://github.com/arambha21/Friction-Tap-Launcher/releases/latest)
 
-Friction is a free, open-source minimalist launcher for digital wellbeing and reducing screen time. Instead of an app blocker, it puts a countdown and a typed reason in front of distracting apps.
+Friction Tap Launcher is a free, open-source minimalist launcher for digital wellbeing and reducing screen time. Instead of an app blocker, it puts a countdown and a typed reason in front of distracting apps.
 
-Most digital wellbeing tools block apps and get switched off. Friction takes a different approach: everything still works, but the habitual path to a time sink gets longer, plainer and more deliberate, while the apps you actually need stay one tap away.
+Most digital wellbeing tools block apps and get switched off. Friction Tap Launcher takes a different approach: everything still works, but the habitual path to a time sink gets longer, plainer and more deliberate, while the apps you actually need stay one tap away.
 
 ## Screenshots
 
@@ -50,9 +50,9 @@ Most digital wellbeing tools block apps and get switched off. Friction takes a d
 
 ## Install
 
-1. Download the latest `friction-*.apk` from [Releases](https://github.com/divyangdodiya/friction-launcher/releases/latest) on your phone.
+1. Download the latest `friction-*.apk` from [Releases](https://github.com/arambha21/Friction-Tap-Launcher/releases/latest) on your phone.
 2. Allow your browser to install unknown apps when prompted, then install.
-3. Press the home button and choose **Friction** as the default home app, or go to *Settings > Apps > Default apps > Home app*.
+3. Press the home button and choose **Friction Tap Launcher** as the default home app, or go to *Settings > Apps > Default apps > Home app*.
 
 New releases install over the old one and keep your settings.
 
@@ -61,8 +61,8 @@ New releases install over the old one and keep your settings.
 Requirements: JDK 17 and the Android SDK (Android Studio Ladybug or newer works out of the box).
 
 ```sh
-git clone https://github.com/divyangdodiya/friction-launcher.git
-cd friction-launcher
+git clone https://github.com/arambha21/Friction-Tap-Launcher.git
+cd Friction-Tap-Launcher
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
@@ -103,7 +103,7 @@ Without these secrets (for example, on pull requests from forks) CI still builds
 
 ## Limits
 
-A launcher cannot block apps opened from notifications, the recents screen or another launcher, and you can always switch launchers in system settings. Friction raises the cost of the habitual path; it does not lock the phone.
+A launcher cannot block apps opened from notifications, the recents screen or another launcher, and you can always switch launchers in system settings. Friction Tap Launcher raises the cost of the habitual path; it does not lock the phone.
 
 ## Website
 
@@ -116,6 +116,8 @@ Ideas, bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](
 ## License
 
 Copyright 2026 Divyang Dodiya
+
+Forked and maintained as **Friction Tap Launcher** by [artistgeek21](https://github.com/arambha21), based on [divyangdodiya/friction-launcher](https://github.com/divyangdodiya/friction-launcher).
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
 
